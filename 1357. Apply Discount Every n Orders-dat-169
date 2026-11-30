@@ -1,0 +1,135 @@
+# 1357. Apply Discount Every n Orders
+
+
+
+## Approach 1: Brute Force — Linear Search
+
+```python
+from typing import List
+
+class Cashier:
+
+    def __init__(self, n: int, discount: int, products: List[int], prices: List[int]):
+
+        self.n = n
+        self.discount = discount
+        self.products = products
+        self.prices = prices
+        self.customer_number = 0
+
+    def getBill(self, product: List[int], amount: List[int]) -> float:
+
+        self.customer_number += 1
+        bill = 0
+
+        # Find the price of each purchased product
+        for i in range(len(product)):
+            for j in range(len(self.products)):
+
+                if product[i] == self.products[j]:
+                    bill += self.prices[j] * amount[i]
+                    break
+
+        # Apply discount every nth customer
+        if self.customer_number % self.n == 0:
+            bill *= (100 - self.discount) / 100.0
+
+        return float(bill)
+```
+
+### Complexity Analysis
+
+- Initialization: O(1)
+- Time Complexity: O(M * K) per bill
+- Auxiliary Space Complexity: O(1)
+
+---
+
+## Approach 2: Better Solution — Direct Addressing Array
+
+```python
+from typing import List
+
+class Cashier:
+
+    def __init__(self, n: int, discount: int, products: List[int], prices: List[int]):
+
+        self.n = n
+        self.discount = discount
+        self.customer_number = 0
+
+        # Product IDs range from 1 to 200
+        self.price_map = [0] * 201
+
+        # Store product prices
+        for i in range(len(products)):
+            self.price_map[products[i]] = prices[i]
+
+    def getBill(self, product: List[int], amount: List[int]) -> float:
+
+        self.customer_number += 1
+        bill = 0
+
+        # Calculate total bill
+        for i in range(len(product)):
+            bill += self.price_map[product[i]] * amount[i]
+
+        # Apply discount
+        if self.customer_number % self.n == 0:
+            bill *= (100 - self.discount) / 100.0
+
+        return float(bill)
+```
+
+### Complexity Analysis
+
+- Initialization: O(M)
+- Time Complexity: O(K) per bill
+- Space Complexity: O(201) = O(1)
+
+---
+
+## Approach 3: Optimized Solution — Hash Map
+
+```python
+from typing import List
+
+class Cashier:
+
+    def __init__(self, n: int, discount: int, products: List[int], prices: List[int]):
+
+        self.n = n
+        self.discount = discount
+
+        # Map product IDs to their prices
+        self.mp = dict(zip(products, prices))
+
+        # Initialize customer counter
+        self.customer_number = 0
+
+    def getBill(self, product: List[int], amount: List[int]) -> float:
+
+        # Increment customer counter
+        self.customer_number += 1
+
+        # Calculate total bill
+        bill = sum(self.mp[id] * count
+                   for id, count in zip(product, amount))
+
+        # Apply discount every nth customer
+        if self.customer_number == self.n:
+            self.customer_number = 0
+            bill *= (100 - self.discount) / 100.0
+
+        return float(bill)
+```
+
+### Complexity Analysis
+
+- Initialization: O(M)
+- Time Complexity: O(K) per bill on average
+- Space Complexity: O(M)
+- Auxiliary Space per Bill: O(1)
+
+---
+
