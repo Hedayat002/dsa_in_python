@@ -1,0 +1,141 @@
+# 1201. Ugly Number III
+
+## Approach 1: Brute Force (Linear Traversal)
+
+Traverse positive integers one by one and count numbers
+that are divisible by a, b, or c.
+
+### Python Code
+
+```python
+class Solution:
+    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:
+        count = 0
+        num = 0
+
+        while count < n:
+            num += 1
+
+            if num % a == 0 or num % b == 0 or num % c == 0:
+                count += 1
+
+        return num
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n * min(a, b, c)) — Upper bound
+- Space Complexity: O(1)
+
+---
+
+## Approach 2: Better Solution (Three Pointers)
+
+Maintain three pointers to generate multiples of a, b,
+and c in ascending order.
+
+Increment all matching pointers to avoid duplicate numbers.
+
+### Python Code
+
+```python
+class Solution:
+    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:
+        i = j = k = 1
+
+        for _ in range(n):
+            ugly = min(i * a, j * b, k * c)
+
+            if ugly == i * a:
+                i += 1
+
+            if ugly == j * b:
+                j += 1
+
+            if ugly == k * c:
+                k += 1
+
+        return ugly
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(n)
+- Space Complexity: O(1)
+
+---
+
+## Approach 3: Optimized Solution
+### Binary Search + Inclusion-Exclusion Principle
+
+Use the Inclusion-Exclusion Principle to calculate the
+number of ugly numbers less than or equal to x.
+
+Formula:
+
+count(x) = x // a + x // b + x // c
+           - x // lcm(a, b)
+           - x // lcm(a, c)
+           - x // lcm(b, c)
+           + x // lcm(a, b, c)
+
+Apply binary search to find the smallest number whose
+ugly number count is greater than or equal to n.
+
+### Python Code
+
+```python
+import math
+
+class Solution:
+    def nthUglyNumber(self, n: int, a: int, b: int, c: int) -> int:
+
+        # Calculate least common multiples
+        ab = math.lcm(a, b)
+        ac = math.lcm(a, c)
+        bc = math.lcm(b, c)
+        abc = math.lcm(a, b, c)
+
+        # Count ugly numbers less than or equal to x
+        def count_ugly(x: int) -> int:
+            return (x // a) + (x // b) + (x // c) \
+                 - (x // ab) - (x // ac) - (x // bc) \
+                 + (x // abc)
+
+        # Initialize binary search range
+        left, right = 1, 2 * (10 ** 9)
+
+        while left < right:
+            mid = (left + right) // 2
+
+            if count_ugly(mid) < n:
+                left = mid + 1
+            else:
+                right = mid
+
+        return left
+```
+
+### Complexity Analysis
+
+- Time Complexity: O(log M + log R)
+- Space Complexity: O(1)
+
+Where:
+- M = max(a, b, c)
+- R = 2 * 10^9
+
+Binary search requires at most 31 iterations.
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Space Complexity |
+|----------|-----------------|------------------|
+| Brute Force | O(n * min(a, b, c)) | O(1) |
+| Three Pointers | O(n) | O(1) |
+| Binary Search + Inclusion-Exclusion | O(log M + log R) | O(1) |
+
+---
+
