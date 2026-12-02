@@ -1,0 +1,196 @@
+# 1202. Smallest String With Swaps
+## Approach 1: Brute Force — BFS + All Possible Swaps
+
+### Python Code
+
+```python
+from typing import List
+from collections import deque
+
+class Solution:
+    def smallestStringWithSwaps(
+        self, s: str, pairs: List[List[int]]
+    ) -> str:
+
+        visited = {s}
+        queue = deque([s])
+        result = s
+
+        while queue:
+
+            curr = queue.popleft()
+            result = min(result, curr)
+
+            for x, y in pairs:
+
+                chars = list(curr)
+
+                chars[x], chars[y] = chars[y], chars[x]
+
+                new_str = "".join(chars)
+
+                if new_str not in visited:
+                    visited.add(new_str)
+                    queue.append(new_str)
+
+        return result
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n! × (m + 1) × n)
+- **Space Complexity:** O(n! × n)
+- **Status:** TLE for large inputs.
+
+---
+
+## Approach 2: Better Solution — DFS + Connected Components
+
+### Python Code
+
+```python
+from typing import List
+
+class Solution:
+    def smallestStringWithSwaps(
+        self, s: str, pairs: List[List[int]]
+    ) -> str:
+
+        n = len(s)
+        adj = [[] for _ in range(n)]
+
+        # Build undirected graph
+        for x, y in pairs:
+            adj[x].append(y)
+            adj[y].append(x)
+
+        visited = [False] * n
+        result = list(s)
+
+        for i in range(n):
+
+            if visited[i]:
+                continue
+
+            stack = [i]
+            indices = []
+
+            visited[i] = True
+
+            # Find connected component
+            while stack:
+
+                node = stack.pop()
+                indices.append(node)
+
+                for neighbor in adj[node]:
+
+                    if not visited[neighbor]:
+                        visited[neighbor] = True
+                        stack.append(neighbor)
+
+            # Sort indices and characters
+            indices.sort()
+            chars = sorted(s[j] for j in indices)
+
+            # Place sorted characters
+            for j, ch in zip(indices, chars):
+                result[j] = ch
+
+        return "".join(result)
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m + n log n)
+- **Space Complexity:** O(n + m)
+
+---
+
+## Approach 3: Optimized Solution — Disjoint Set Union (DSU)
+
+### Python Code
+
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+
+    def find(self, x):
+
+        # Path Compression
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+
+        return self.parent[x]
+
+    def union(self, x, y):
+
+        x_parent = self.find(x)
+        y_parent = self.find(y)
+
+        # Already in the same component
+        if x_parent == y_parent:
+            return
+
+        # Union by Rank
+        if self.rank[x_parent] > self.rank[y_parent]:
+            self.parent[y_parent] = x_parent
+
+        elif self.rank[x_parent] < self.rank[y_parent]:
+            self.parent[x_parent] = y_parent
+
+        else:
+            self.parent[y_parent] = x_parent
+            self.rank[x_parent] += 1
+
+    def smallestStringWithSwaps(
+        self, s: str, pairs: List[List[int]]
+    ) -> str:
+
+        n = len(s)
+
+        # Step 1: Initialize DSU
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+        # Step 2: Connect all pairs
+        for x, y in pairs:
+            self.union(x, y)
+
+        # Step 3: Group indices by root
+        groups = defaultdict(list)
+
+        for i in range(n):
+            root = self.find(i)
+            groups[root].append(i)
+
+        # Step 4: Initialize result
+        result = list(s)
+
+        # Step 5: Process every component
+        for indices in groups.values():
+
+            # Extract and sort characters
+            chars = sorted(s[i] for i in indices)
+
+            # Place sorted characters
+            for i, ch in zip(indices, chars):
+                result[i] = ch
+
+        # Step 6: Return final string
+        return "".join(result)
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((n + m) × α(n) + n log n)
+- **Space Complexity:** O(n)
+
+Where:
+
+- n = Length of the string.
+- m = Number of swap pairs.
+- α(n) = Inverse Ackermann function, practically constant.
+
