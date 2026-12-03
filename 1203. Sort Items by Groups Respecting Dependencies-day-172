@@ -1,0 +1,314 @@
+# 1203. Sort Items by Groups Respecting Dependencies
+
+
+## Approach 1: Brute Force (Permutations)
+
+### Python Code
+
+```python
+from typing import List
+from itertools import permutations
+
+class Solution:
+    def sortItems(
+        self,
+        n: int,
+        m: int,
+        group: List[int],
+        beforeItems: List[List[int]]
+    ) -> List[int]:
+
+        # Assign unique groups to ungrouped items
+        for i in range(n):
+            if group[i] == -1:
+                group[i] = m
+                m += 1
+
+        # Generate all possible permutations
+        for order in permutations(range(n)):
+
+            position = [0] * n
+
+            for i, item in enumerate(order):
+                position[item] = i
+
+            valid = True
+
+            # Check item dependencies
+            for i in range(n):
+
+                for prev in beforeItems[i]:
+
+                    if position[prev] > position[i]:
+                        valid = False
+                        break
+
+                if not valid:
+                    break
+
+            if not valid:
+                continue
+
+            # Check group continuity
+            seen = set()
+            last = -1
+
+            for item in order:
+
+                g = group[item]
+
+                if g != last:
+
+                    if g in seen:
+                        valid = False
+                        break
+
+                    seen.add(g)
+                    last = g
+
+            if valid:
+                return list(order)
+
+        return []
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n! × (n + E))
+- **Space Complexity:** O(n)
+
+---
+
+## Approach 2: Better Solution (Topological Sort + Min Heap)
+
+### Python Code
+
+```python
+from typing import List
+import heapq
+
+class Solution:
+
+    def topoSort(self, nodes, adj, indegree):
+
+        heap = []
+
+        # Insert nodes having indegree 0
+        for node in nodes:
+
+            if indegree[node] == 0:
+                heapq.heappush(heap, node)
+
+        result = []
+
+        while heap:
+
+            u = heapq.heappop(heap)
+            result.append(u)
+
+            for v in adj[u]:
+
+                indegree[v] -= 1
+
+                if indegree[v] == 0:
+                    heapq.heappush(heap, v)
+
+        return result if len(result) == len(nodes) else []
+
+    def sortItems(
+        self,
+        n: int,
+        m: int,
+        group: List[int],
+        beforeItems: List[List[int]]
+    ) -> List[int]:
+
+        # Assign groups to ungrouped items
+        for i in range(n):
+
+            if group[i] == -1:
+                group[i] = m
+                m += 1
+
+        groupItems = [[] for _ in range(m)]
+
+        itemGraph = [[] for _ in range(n)]
+        itemIndegree = [0] * n
+
+        groupGraph = [set() for _ in range(m)]
+        groupIndegree = [0] * m
+
+        # Store items belonging to each group
+        for i in range(n):
+            groupItems[group[i]].append(i)
+
+        # Build item and group graphs
+        for i in range(n):
+
+            for prev in beforeItems[i]:
+
+                g1 = group[prev]
+                g2 = group[i]
+
+                # Same group dependency
+                if g1 == g2:
+
+                    itemGraph[prev].append(i)
+                    itemIndegree[i] += 1
+
+                # Different group dependency
+                elif g2 not in groupGraph[g1]:
+
+                    groupGraph[g1].add(g2)
+                    groupIndegree[g2] += 1
+
+        # Topological sort of groups
+        groupOrder = self.topoSort(
+            range(m), groupGraph, groupIndegree
+        )
+
+        if not groupOrder:
+            return []
+
+        result = []
+
+        # Topological sort of items within each group
+        for g in groupOrder:
+
+            items = self.topoSort(
+                groupItems[g], itemGraph, itemIndegree
+            )
+
+            if len(items) != len(groupItems[g]):
+                return []
+
+            result.extend(items)
+
+        return result
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(E + (n + m) log(n + m))
+- **Space Complexity:** O(n + m + E)
+
+---
+
+## Approach 3: Optimized Solution (Kahn's Algorithm + Two-Level Topological Sort)
+
+### Python Code
+
+```python
+from typing import List
+from collections import deque, defaultdict
+
+class Solution:
+
+    def topoSort(self, adj, indegree):
+
+        que = deque()
+
+        # Step 1: Push all nodes having indegree 0
+        for i in range(len(adj)):
+
+            if indegree[i] == 0:
+                que.append(i)
+
+        # Step 2: Simple BFS
+        result = []
+
+        while que:
+
+            u = que.popleft()
+            result.append(u)
+
+            for v in adj[u]:
+
+                indegree[v] -= 1
+
+                if indegree[v] == 0:
+                    que.append(v)
+
+        # Check for cycle
+        return result if len(result) == len(adj) else []
+
+    def sortItems(
+        self,
+        n: int,
+        m: int,
+        group: List[int],
+        beforeItems: List[List[int]]
+    ) -> List[int]:
+
+        # Step 1: Assign group numbers to ungrouped items
+        for i in range(n):
+
+            if group[i] == -1:
+                group[i] = m
+                m += 1
+
+        # Step 2: Create itemGraph and itemIndegree
+        itemGraph = {i: [] for i in range(n)}
+        itemIndegree = [0] * n
+
+        # Step 3: Create groupGraph and groupIndegree
+        groupGraph = {i: [] for i in range(m)}
+        groupIndegree = [0] * m
+
+        # Step 4: Build both graphs
+        for i in range(n):
+
+            for prev in beforeItems[i]:
+
+                itemGraph[prev].append(i)
+                itemIndegree[i] += 1
+
+                if group[i] != group[prev]:
+
+                    prevItemGroup = group[prev]
+                    currItemGroup = group[i]
+
+                    groupGraph[prevItemGroup].append(
+                        currItemGroup
+                    )
+
+                    groupIndegree[currItemGroup] += 1
+
+        # Step 5: Topological sort of both graphs
+        itemOrder = self.topoSort(
+            itemGraph, itemIndegree
+        )
+
+        groupOrder = self.topoSort(
+            groupGraph, groupIndegree
+        )
+
+        # If a cycle exists
+        if not itemOrder or not groupOrder:
+            return []
+
+        # Step 6: Store items according to their groups
+        groupToItemsInOrder = defaultdict(list)
+
+        for item in itemOrder:
+
+            itemGroup = group[item]
+            groupToItemsInOrder[itemGroup].append(item)
+
+        # Step 7: Build the final result
+        result = []
+
+        for g in groupOrder:
+
+            result.extend(groupToItemsInOrder[g])
+
+        return result
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m + E)
+- **Space Complexity:** O(n + m + E)
+
+---
+
