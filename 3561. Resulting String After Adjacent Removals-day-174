@@ -1,0 +1,62 @@
+# 3561. Resulting String After Adjacent Removals
+
+## 1. Brute Force Solution
+
+```python
+class Solution:
+    def resultingString(self, s: str) -> str:
+        while True:
+            found = False
+
+            for i in range(len(s) - 1):
+                if abs(ord(s[i]) - ord(s[i + 1])) in (1, 25):
+                    s = s[:i] + s[i + 2:]
+                    found = True
+                    break
+
+            if not found:
+                return s
+```
+
+- **Time Complexity:** O(n²)
+- **Space Complexity:** O(n)
+
+## 2. Better Solution (List + Backtracking)
+
+```python
+class Solution:
+    def resultingString(self, s: str) -> str:
+        arr = list(s)
+        i = 0
+
+        while i < len(arr) - 1:
+            if abs(ord(arr[i]) - ord(arr[i + 1])) in (1, 25):
+                del arr[i:i + 2]
+                i = max(0, i - 1)
+            else:
+                i += 1
+
+        return "".join(arr)
+```
+
+- **Time Complexity:** O(n²)
+- **Space Complexity:** O(n)
+
+## 3. Optimized Solution (Stack)
+
+```python
+class Solution:
+    def resultingString(self, s: str) -> str:
+        stack = []
+
+        for ch in s:
+            if stack and abs(ord(ch) - ord(stack[-1])) in (1, 25):
+                stack.pop()
+            else:
+                stack.append(ch)
+
+        return "".join(stack)
+```
+
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(n)
