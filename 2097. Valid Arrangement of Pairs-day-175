@@ -1,0 +1,138 @@
+# 2097. Valid Arrangement of Pairs
+
+
+---
+
+## Approach 1: Brute Force — Permutations
+
+```python
+from typing import List
+from itertools import permutations
+
+class Solution:
+    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:
+        n = len(pairs)
+
+        for perm in permutations(pairs):
+            valid = True
+
+            for i in range(1, n):
+                if perm[i - 1][1] != perm[i][0]:
+                    valid = False
+                    break
+
+            if valid:
+                return list(perm)
+
+        return []
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(N × N!)
+- **Space Complexity:** O(N)
+
+---
+
+## Approach 2: Better — Hierholzer's Algorithm (Recursive DFS)
+
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:
+        adj = defaultdict(list)
+        degree = defaultdict(int)
+
+        for u, v in pairs:
+            adj[u].append(v)
+            degree[u] += 1
+            degree[v] -= 1
+
+        startNode = pairs[0][0]
+
+        for node in degree:
+            if degree[node] == 1:
+                startNode = node
+                break
+
+        result = []
+
+        def dfs(node):
+            while adj[node]:
+                ngbr = adj[node].pop()
+                dfs(ngbr)
+                result.append([node, ngbr])
+
+        dfs(startNode)
+
+        return result[::-1]
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E)
+- **Space Complexity:** O(V + E)
+
+**Limitation:** Recursive DFS may exceed Python's recursion limit.
+
+---
+
+## Approach 3: Optimized — Hierholzer's Algorithm (Iterative DFS)
+
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def validArrangement(self, pairs: List[List[int]]) -> List[List[int]]:
+
+        # Step 1: Build adjacency list
+        adj = defaultdict(list)
+        indegree = defaultdict(int)
+        outdegree = defaultdict(int)
+
+        for u, v in pairs:
+            adj[u].append(v)
+            outdegree[u] += 1
+            indegree[v] += 1
+
+        # Step 2: Find the starting node
+        startNode = pairs[0][0]
+
+        for node in adj:
+            if outdegree[node] - indegree[node] == 1:
+                startNode = node
+                break
+
+        # Step 3: Perform iterative DFS
+        eulerPath = []
+        stack = [startNode]
+
+        while stack:
+            curr = stack[-1]
+
+            if adj[curr]:
+                ngbr = adj[curr].pop()
+                stack.append(ngbr)
+            else:
+                eulerPath.append(stack.pop())
+
+        # Step 4: Build the result
+        eulerPath.reverse()
+        result = []
+
+        for i in range(len(eulerPath) - 1):
+            result.append([eulerPath[i], eulerPath[i + 1]])
+
+        return result
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(V + E) = O(N)
+- **Space Complexity:** O(V + E) = O(N)
+
+---
+
