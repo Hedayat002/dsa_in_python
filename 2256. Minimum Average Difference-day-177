@@ -1,0 +1,98 @@
+# 2256. Minimum Average Difference
+
+## Approach 1: Brute Force — Array Slicing
+
+```python
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        n = len(nums)
+        minDiff = float('inf')
+        ans = 0
+
+        for i in range(n):
+            left_avg = sum(nums[:i + 1]) // (i + 1)
+
+            right_avg = sum(nums[i + 1:]) // (n - i - 1) if i < n - 1 else 0
+
+            diff = abs(left_avg - right_avg)
+
+            if diff < minDiff:
+                minDiff = diff
+                ans = i
+
+        return ans
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(n²)
+- **Space Complexity:** O(n)
+
+---
+
+## Approach 2: Better Solution — Running Sum + Difference Array
+
+```python
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        n = len(nums)
+        left = 0
+        right = sum(nums)
+
+        diffs = []
+
+        for i, num in enumerate(nums):
+            left += num
+            right -= num
+
+            left_avg = left // (i + 1)
+            right_avg = right // (n - 1 - i) if i < n - 1 else 0
+
+            diffs.append(abs(left_avg - right_avg))
+
+        return diffs.index(min(diffs))
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(n)
+
+---
+
+## Approach 3: Optimized Solution — Running Sum + Constant Space
+
+```python
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        n = len(nums)
+        left = 0
+        right = sum(nums)
+
+        minDiff = float('inf')
+        ans = 0
+
+        for i, num in enumerate(nums):
+            left += num
+            right -= num
+
+            left_avg = left // (i + 1)
+            right_avg = right // (n - 1 - i) if i < n - 1 else 0
+
+            diff = abs(left_avg - right_avg)
+
+            if diff < minDiff:
+                minDiff = diff
+                ans = i
+
+            # Early stopping
+            if minDiff == 0:
+                return ans
+
+        return ans
+```
+
+### Complexity Analysis
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(1)
+
+---
+
