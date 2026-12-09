@@ -1,0 +1,156 @@
+# 2301. Match Substring After Replacement
+---
+
+## Approach 1: Brute Force (Hash Set + Sliding Window)
+
+### Python Code
+
+```python
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
+        n = len(s)
+        m = len(sub)
+
+        mp = set()
+
+        for old, new in mappings:
+            mp.add((old, new))
+
+        for i in range(n - m + 1):
+
+            j = 0
+
+            while j < m:
+
+                # Direct character match
+                if sub[j] == s[i + j]:
+                    j += 1
+
+                # Match after replacement
+                elif (sub[j], s[i + j]) in mp:
+                    j += 1
+
+                # Match not possible
+                else:
+                    break
+
+            # All characters matched
+            if j == m:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((n - m + 1) * m + k)
+- **Space Complexity:** O(k)
+
+---
+
+## Approach 2: Better Solution (Hash Map + Allowed Characters)
+
+### Python Code
+
+```python
+from collections import defaultdict
+
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
+        n = len(s)
+        m = len(sub)
+
+        mp = defaultdict(set)
+
+        # Allow original characters
+        for ch in sub:
+            mp[ch].add(ch)
+
+        # Allow replacement characters
+        for old, new in mappings:
+            mp[old].add(new)
+
+        allowed = [mp[ch] for ch in sub]
+
+        for i in range(n - m + 1):
+
+            for j in range(m):
+
+                if s[i + j] not in allowed[j]:
+                    break
+
+            else:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((n - m + 1) * m + k)
+- **Space Complexity:** O(m + k)
+
+---
+
+## Approach 3: Optimized Solution (Bit Manipulation + Shift-And Algorithm)
+
+### Python Code
+
+```python
+from collections import defaultdict
+
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
+        m = len(sub)
+
+        original = defaultdict(int)
+
+        # Store positions of original characters
+        for i, ch in enumerate(sub):
+            original[ch] |= (1 << i)
+
+        masks = original.copy()
+
+        # Include valid replacements
+        for old, new in mappings:
+            masks[new] |= original.get(old, 0)
+
+        state = 0
+        target = 1 << (m - 1)
+
+        # Perform bit-parallel string matching
+        for ch in s:
+
+            state = ((state << 1) | 1) & masks[ch]
+
+            # Complete substring matched
+            if state & target:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O((n + m + k) * ceil(m / w))
+- **Space Complexity:** O(σ * ceil(m / w))
+
+---
+
+## Complexity Comparison
+
+| Approach | Time Complexity | Space Complexity |
+|----------|----------------|------------------|
+| Brute Force | O((n-m+1)*m+k) | O(k) |
+| Better | O((n-m+1)*m+k) | O(m+k) |
+| Optimized | O((n+m+k)*ceil(m/w)) | O(σ*ceil(m/w)) |
+
+### Where
+
+- `n` = Length of s
+- `m` = Length of sub
+- `k` = Number of mappings
+- `w` = Number of bits per integer word
+- `σ` = Alphabet size (62)
+
+---
