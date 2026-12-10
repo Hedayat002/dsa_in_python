@@ -1,0 +1,98 @@
+# 2295. Replace Elements in an Array
+
+## Approach 1: Brute Force (Linear Search)
+
+### Python Code
+
+```python
+class Solution:
+    def arrayChange(self, nums: list[int], operations: list[list[int]]) -> list[int]:
+
+        n = len(nums)
+
+        for old, new in operations:
+
+            for i in range(n):
+
+                if nums[i] == old:
+                    nums[i] = new
+                    break
+
+        return nums
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n × m)
+- **Space Complexity:** O(1)
+
+---
+
+## Approach 2: Better Solution (Reverse Operations + HashMap)
+
+### Python Code
+
+```python
+class Solution:
+    def arrayChange(self, nums: list[int], operations: list[list[int]]) -> list[int]:
+
+        mp = {}
+
+        # Process operations in reverse order
+        for old, new in reversed(operations):
+
+            mp[old] = mp.get(new, new)
+
+        # Replace elements with their final values
+        for i in range(len(nums)):
+
+            nums[i] = mp.get(nums[i], nums[i])
+
+        return nums
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m)
+- **Space Complexity:** O(m)
+
+---
+
+## Approach 3: Optimized Solution (HashMap + Index Tracking)
+
+### Python Code
+
+```python
+class Solution:
+    def arrayChange(self, nums: list[int], operations: list[list[int]]) -> list[int]:
+
+        mp = {}
+
+        # Store each element with its index
+        for i in range(len(nums)):
+            mp[nums[i]] = i
+
+        # Perform replacement operations
+        for old, new in operations:
+
+            # Find the index of the old element
+            idx = mp[old]
+
+            # Replace the old element
+            nums[idx] = new
+
+            # Store the index of the new element
+            mp[new] = idx
+
+            # Remove the old element from HashMap
+            del mp[old]
+
+        return nums
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m)
+- **Space Complexity:** O(n)
+
+---
