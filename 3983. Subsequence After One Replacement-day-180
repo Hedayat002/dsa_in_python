@@ -1,0 +1,130 @@
+# 3983. Subsequence After One Replacement
+
+## 1. Brute Force Solution — Try Every Index
+
+```python
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n = len(s)
+        m = len(t)
+
+        if n > m:
+            return False
+
+        for k in range(n):
+            i = 0
+
+            for ch in t:
+
+                # Allow replacement at index k
+                if s[i] == ch or i == k:
+                    i += 1
+
+                if i == n:
+                    return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n * m)
+- **Space Complexity:** O(1)
+
+---
+
+## 2. Better Solution — Prefix and Suffix Matching
+
+```python
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n = len(s)
+        m = len(t)
+
+        if n > m:
+            return False
+
+        prefix = [m] * (n + 1)
+        suffix = [-1] * (n + 1)
+
+        prefix[0] = -1
+        suffix[n] = m
+
+        # Step 1: Left to right matching
+        i = 0
+
+        for j in range(m):
+
+            if i < n and s[i] == t[j]:
+                i += 1
+                prefix[i] = j
+
+        # Step 2: Right to left matching
+        i = n - 1
+
+        for j in range(m - 1, -1, -1):
+
+            if i >= 0 and s[i] == t[j]:
+                suffix[i] = j
+                i -= 1
+
+        # Step 3: Try replacing each character
+        for i in range(n):
+
+            if prefix[i] + 1 < suffix[i + 1]:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n + m)
+- **Space Complexity:** O(n)
+
+---
+
+## 3. Optimized Solution — Space Optimized DP + Greedy
+
+```python
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n = len(s)
+        m = len(t)
+
+        if n > m:
+            return False
+
+        # Matched characters without replacement
+        exact = 0
+
+        # Matched characters with at most one replacement
+        changed = 0
+
+        for ch in t:
+
+            # Continue matching after replacement
+            if s[changed] == ch:
+                changed += 1
+
+            # Use replacement at current position
+            changed = max(changed, exact + 1)
+
+            # Continue matching without replacement
+            if s[exact] == ch:
+                exact += 1
+
+            # Early stopping
+            if changed == n:
+                return True
+
+        return False
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(m)
+- **Space Complexity:** O(1)
+
+---
+
