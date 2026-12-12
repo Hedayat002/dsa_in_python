@@ -1,0 +1,61 @@
+# 3732. Maximum Product of Three Elements After One Replacement
+# Difficulty: Medium
+# Topics: Array, Math, Greedy, Sorting
+
+from typing import List
+
+
+# Brute Force Solution - Nested Loops
+# TC: O(n^2)
+# SC: O(1)
+
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        n = len(nums)
+        ans = 0
+
+        for i in range(n):
+            for j in range(i + 1, n):
+                product = abs(nums[i] * nums[j]) * 10**5
+                ans = max(ans, product)
+
+        return ans
+
+
+# Better Solution - Sorting
+# TC: O(n log n)
+# SC: O(n)
+
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        nums = [abs(num) for num in nums]
+
+        nums.sort(reverse=True)
+
+        return nums[0] * nums[1] * 10**5
+
+
+# Optimized Solution - Greedy (Single Pass)
+# TC: O(n)
+# SC: O(1)
+
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        n = len(nums)
+        max_ele = 0
+        max_second_ele = 0
+
+        for i in range(n):
+            val = abs(nums[i])
+
+            # Update largest and second-largest elements
+            if val > max_ele:
+                max_second_ele = max_ele
+                max_ele = val
+
+            # Update second-largest element
+            elif val > max_second_ele:
+                max_second_ele = val
+
+        # Replace any third element with 10^5 or -10^5
+        return max_ele * max_second_ele * 10**5
