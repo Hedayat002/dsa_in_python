@@ -1,0 +1,90 @@
+# 1844. Replace All Digits with Characters
+
+---
+
+## Approach 1: Brute Force (String Concatenation)
+
+```python
+class Solution:
+    def replaceDigits(self, s: str) -> str:
+        result = ""
+
+        for i in range(len(s)):
+            if i % 2 == 0:
+                result += s[i]
+            else:
+                prev_char = s[i - 1]
+                shift = int(s[i])
+
+                result += chr(ord(prev_char) + shift)
+
+        return result
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n²) in the worst case
+- **Space Complexity:** O(n)
+
+---
+
+## Approach 2: Better Solution (List and Append)
+
+```python
+class Solution:
+    def replaceDigits(self, s: str) -> str:
+        result = []
+
+        for i in range(len(s)):
+            if i % 2 == 0:
+                result.append(s[i])
+            else:
+                prev_char = s[i - 1]
+                shift = int(s[i])
+
+                result.append(chr(ord(prev_char) + shift))
+
+        return "".join(result)
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(n)
+
+---
+
+## Approach 3: Optimized Solution (Direct List Modification)
+
+### Intuition
+
+- Convert the string into a mutable list.
+- Traverse only the odd indices.
+- Convert the previous character into its ASCII value using `ord()`.
+- Add the digit to the ASCII value.
+- Convert the resulting ASCII value back into a character using `chr()`.
+- Join the list to obtain the final string.
+
+### Python Code
+
+```python
+class Solution:
+    def replaceDigits(self, s: str) -> str:
+        result = list(s)
+        n = len(result)
+
+        for i in range(1, n, 2):
+            prev_char = result[i - 1]
+            shift = int(result[i])
+
+            result[i] = chr(ord(prev_char) + shift)
+
+        return "".join(result)
+```
+
+### Complexity Analysis
+
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(n)
+
+---
