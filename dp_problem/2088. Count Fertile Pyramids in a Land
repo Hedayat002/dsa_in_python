@@ -1,0 +1,184 @@
+1. Recursion
+class Solution:
+
+    def solve(self, i, j, grid, cols):
+
+        # Base Case 1: Invalid cell
+        if i < 0 or j < 0 or j >= cols:
+            return 0
+
+        # Base Case 2: Infertile cell
+        if grid[i][j] == 0:
+            return 0
+
+        # Base Case 3: Boundary cell
+        if i == 0 or j == 0 or j == cols - 1:
+            return 1
+
+        # Base Case 4: Upper middle cell is zero
+        if grid[i - 1][j] == 0:
+            return 1
+
+        # Recursive calls
+        left = self.solve(i - 1, j - 1, grid, cols)
+        right = self.solve(i - 1, j + 1, grid, cols)
+
+        return min(left, right) + 1
+
+
+    def countInvertedPyramids(self, grid):
+
+        rows = len(grid)
+        cols = len(grid[0])
+
+        result = 0
+
+        for i in range(1, rows):
+            for j in range(1, cols - 1):
+
+                height = self.solve(i, j, grid, cols)
+
+                result += max(0, height - 1)
+
+        return result
+
+
+    def countPyramids(self, grid: List[List[int]]) -> int:
+
+        # Count inverted pyramids
+        result = self.countInvertedPyramids(grid)
+
+        # Count regular pyramids
+        result += self.countInvertedPyramids(grid[::-1])
+
+        return result
+
+TC: (O(m * n *2^m)) — Upper bound (TLE)
+SC: (O(m))
+
+2. Memoization (Top-Down)
+class Solution:
+    def solve(self, i, j, grid, cols, dp):
+        if i < 0 or j < 0 or j >= cols:
+            return 0
+
+        if grid[i][j] == 0:
+            return 0
+
+        if i == 0 or j == 0 or j == cols - 1:
+            return 1
+
+        if grid[i - 1][j] == 0:
+            return 1
+
+        if dp[i][j] != -1:
+            return dp[i][j]
+
+        left = self.solve(i - 1, j - 1, grid, cols, dp)
+        right = self.solve(i - 1, j + 1, grid, cols, dp)
+
+        dp[i][j] = min(left, right) + 1
+
+        return dp[i][j]
+
+    def countInvertedPyramids(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        dp = [[-1] * cols for _ in range(rows)]
+        result = 0
+
+        for i in range(1, rows):
+            for j in range(1, cols - 1):
+                height = self.solve(i, j, grid, cols, dp)
+                result += max(0, height - 1)
+
+        return result
+
+    def countPyramids(self, grid: List[List[int]]) -> int:
+        return (self.countInvertedPyramids(grid) +
+                self.countInvertedPyramids(grid[::-1]))
+
+
+TC: (O(m *n))
+SC: (O(m * n) + O(m))
+
+3.Tabulation (Bottom-Up)
+class Solution:
+    def countInvertedPyramids(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        dp = [[0] * cols for _ in range(rows)]
+        result = 0
+
+        for i in range(rows):
+            for j in range(cols):
+
+                if grid[i][j] == 0:
+                    dp[i][j] = 0
+
+                elif i == 0 or j == 0 or j == cols - 1:
+                    dp[i][j] = 1
+
+                elif grid[i - 1][j] == 0:
+                    dp[i][j] = 1
+
+                else:
+                    left = dp[i - 1][j - 1]
+                    right = dp[i - 1][j + 1]
+
+                    dp[i][j] = min(left, right) + 1
+
+                result += max(0, dp[i][j] - 1)
+
+        return result
+
+    def countPyramids(self, grid: List[List[int]]) -> int:
+        result = self.countInvertedPyramids(grid)
+        result += self.countInvertedPyramids(grid[::-1])
+
+        return result
+
+TC: (O(m *n))
+SC: (O(m* n))
+
+
+4. Space Optimization
+class Solution:
+    def countInvertedPyramids(self, grid):
+        rows, cols = len(grid), len(grid[0])
+        prev = [0] * cols
+        result = 0
+
+        for i in range(rows):
+            curr = [0] * cols
+
+            for j in range(cols):
+
+                if grid[i][j] == 0:
+                    curr[j] = 0
+
+                elif i == 0 or j == 0 or j == cols - 1:
+                    curr[j] = 1
+
+                elif grid[i - 1][j] == 0:
+                    curr[j] = 1
+
+                else:
+                    left = prev[j - 1]
+                    right = prev[j + 1]
+
+                    curr[j] = min(left, right) + 1
+
+                result += max(0, curr[j] - 1)
+
+            prev = curr
+
+        return result
+
+    def countPyramids(self, grid: List[List[int]]) -> int:
+        result = self.countInvertedPyramids(grid)
+        result += self.countInvertedPyramids(grid[::-1])
+
+        return result
+
+
+TC: (O(m *n))
+SC: (O( m+n))
