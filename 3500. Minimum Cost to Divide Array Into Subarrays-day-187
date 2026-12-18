@@ -1,0 +1,196 @@
+# 3500. Minimum Cost to Divide Array Into Subarrays
+
+## 1. Recursion
+
+```python
+from typing import List
+
+class Solution:
+    def solve(self, l, n, prefixNums, prefixCost, k):
+        if l == n:
+            return 0
+
+        costBeforeStart = prefixCost[l - 1] if l > 0 else 0
+        remainingCostSum = prefixCost[n - 1] - costBeforeStart
+
+        best = float('inf')
+
+        for r in range(l, n):
+            subarrayCostSum = prefixCost[r] - costBeforeStart
+
+            currentCost = prefixNums[r] * subarrayCostSum + k * remainingCostSum
+
+            best = min(
+                best,
+                currentCost + self.solve(
+                    r + 1, n, prefixNums, prefixCost, k
+                )
+            )
+
+        return best
+
+    def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+
+        prefixNums = [0] * n
+        prefixCost = [0] * n
+
+        prefixNums[0] = nums[0]
+        prefixCost[0] = cost[0]
+
+        for i in range(1, n):
+            prefixNums[i] = prefixNums[i - 1] + nums[i]
+            prefixCost[i] = prefixCost[i - 1] + cost[i]
+
+        return self.solve(0, n, prefixNums, prefixCost, k)
+```
+
+- **TC:** O(2^n)
+- **SC:** O(n)
+
+---
+
+## 2. Memoization (Top-Down)
+
+```python
+from typing import List
+
+class Solution:
+    def solve(self, l, n, prefixNums, prefixCost, k, dp):
+        if l == n:
+            return 0
+
+        if dp[l] != -1:
+            return dp[l]
+
+        costBeforeStart = prefixCost[l - 1] if l > 0 else 0
+        remainingCostSum = prefixCost[n - 1] - costBeforeStart
+
+        best = float('inf')
+
+        for r in range(l, n):
+            subarrayCostSum = prefixCost[r] - costBeforeStart
+
+            currentCost = prefixNums[r] * subarrayCostSum + k * remainingCostSum
+
+            best = min(
+                best,
+                currentCost + self.solve(
+                    r + 1, n, prefixNums, prefixCost, k, dp
+                )
+            )
+
+        dp[l] = best
+
+        return dp[l]
+
+    def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+
+        prefixNums = [0] * n
+        prefixCost = [0] * n
+
+        prefixNums[0] = nums[0]
+        prefixCost[0] = cost[0]
+
+        for i in range(1, n):
+            prefixNums[i] = prefixNums[i - 1] + nums[i]
+            prefixCost[i] = prefixCost[i - 1] + cost[i]
+
+        dp = [-1] * n
+
+        return self.solve(0, n, prefixNums, prefixCost, k, dp)
+```
+
+- **TC:** O(n²)
+- **SC:** O(n)
+
+---
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+
+        prefixNums = [0] * n
+        prefixCost = [0] * n
+
+        prefixNums[0] = nums[0]
+        prefixCost[0] = cost[0]
+
+        for i in range(1, n):
+            prefixNums[i] = prefixNums[i - 1] + nums[i]
+            prefixCost[i] = prefixCost[i - 1] + cost[i]
+
+        dp = [0] * (n + 1)
+        dp[n] = 0
+
+        for l in range(n - 1, -1, -1):
+
+            costBeforeStart = prefixCost[l - 1] if l > 0 else 0
+            remainingCostSum = prefixCost[n - 1] - costBeforeStart
+
+            best = float('inf')
+
+            for r in range(l, n):
+                subarrayCostSum = prefixCost[r] - costBeforeStart
+
+                currentCost = prefixNums[r] * subarrayCostSum + k * remainingCostSum
+
+                best = min(best, currentCost + dp[r + 1])
+
+            dp[l] = best
+
+        return dp[0]
+```
+
+- **TC:** O(n²)
+- **SC:** O(n)
+
+---
+
+## 4. Space Optimization
+
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+
+        totalNums = sum(nums)
+
+        dp = [0] * (n + 1)
+
+        remainingCostSum = 0
+        remainingNumsSum = 0
+
+        for l in range(n - 1, -1, -1):
+
+            remainingCostSum += cost[l]
+            remainingNumsSum += nums[l]
+
+            prefixNums = totalNums - remainingNumsSum
+            subarrayCostSum = 0
+
+            best = float('inf')
+
+            for r in range(l, n):
+                prefixNums += nums[r]
+                subarrayCostSum += cost[r]
+
+                currentCost = prefixNums * subarrayCostSum + k * remainingCostSum
+
+                best = min(best, currentCost + dp[r + 1])
+
+            dp[l] = best
+
+        return dp[0]
+```
+
+- **TC:** O(n²)
+- **SC:** O(n)
