@@ -1,0 +1,90 @@
+# 1961. Check If String Is a Prefix of Array
+
+## 1. Brute Force Solution (String Concatenation)
+
+```python
+class Solution:
+    def isPrefixString(self, s: str, words: list[str]) -> bool:
+
+        prefix = ""
+
+        for word in words:
+
+            prefix += word
+
+            if prefix == s:
+                return True
+
+        return False
+```
+
+- Time Complexity: O(m * L)
+- Space Complexity: O(L)
+
+---
+
+## 2. Better Solution (Concatenation with Early Stopping)
+
+```python
+class Solution:
+    def isPrefixString(self, s: str, words: list[str]) -> bool:
+
+        n = len(s)
+        prefix = ""
+
+        for word in words:
+
+            prefix += word
+
+            if len(prefix) > n:
+                return False
+
+            if prefix == s:
+                return True
+
+            if not s.startswith(prefix):
+                return False
+
+        return False
+```
+
+- Time Complexity: O(m * n + k)
+- Space Complexity: O(n + k)
+
+---
+
+## 3. Optimized Solution (Character Matching)
+
+```python
+class Solution:
+    def isPrefixString(self, s: str, words: list[str]) -> bool:
+
+        n = len(s)
+        i = 0
+
+        for word in words:
+
+            for ch in word:
+
+                if i == n or s[i] != ch:
+                    return False
+
+                i += 1
+
+            if i == n:
+                return True
+
+        return False
+```
+
+- Time Complexity: O(n)
+- Space Complexity: O(1)
+
+---
+
+### Complexity Variables
+
+- n = Length of string s
+- m = Number of words
+- L = Total length of all words
+- k = Maximum length of an individual word
