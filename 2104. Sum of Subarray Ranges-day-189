@@ -1,0 +1,108 @@
+# 2104. Sum of Subarray Ranges
+
+## 1. Brute Force Solution
+
+```python
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
+        n = len(nums)
+        ans = 0
+
+        for i in range(n):
+            for j in range(i, n):
+
+                subarray = nums[i:j + 1]
+
+                ans += max(subarray) - min(subarray)
+
+        return ans
+```
+
+- Time Complexity: O(n³)
+- Space Complexity: O(n)
+
+---
+
+## 2. Better Solution (Running Minimum and Maximum)
+
+```python
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
+        n = len(nums)
+        ans = 0
+
+        for i in range(n):
+
+            mini = nums[i]
+            maxi = nums[i]
+
+            for j in range(i, n):
+
+                mini = min(mini, nums[j])
+                maxi = max(maxi, nums[j])
+
+                ans += maxi - mini
+
+        return ans
+```
+
+- Time Complexity: O(n²)
+- Space Complexity: O(1)
+
+---
+
+## 3. Optimized Solution (Monotonic Stack)
+
+```python
+class Solution:
+
+    def sumSubarrayMins(self, nums):
+        n = len(nums)
+        stack = []
+        ans = 0
+
+        for i in range(n + 1):
+
+            while stack and (i == n or nums[stack[-1]] >= nums[i]):
+
+                mid = stack.pop()
+
+                left = stack[-1] if stack else -1
+                right = i
+
+                ans += nums[mid] * (mid - left) * (right - mid)
+
+            stack.append(i)
+
+        return ans
+
+    def sumSubarrayMaxs(self, nums):
+        n = len(nums)
+        stack = []
+        ans = 0
+
+        for i in range(n + 1):
+
+            while stack and (i == n or nums[stack[-1]] <= nums[i]):
+
+                mid = stack.pop()
+
+                left = stack[-1] if stack else -1
+                right = i
+
+                ans += nums[mid] * (mid - left) * (right - mid)
+
+            stack.append(i)
+
+        return ans
+
+    def subArrayRanges(self, nums: list[int]) -> int:
+
+        maxi = self.sumSubarrayMaxs(nums)
+        mini = self.sumSubarrayMins(nums)
+
+        return maxi - mini
+```
+
+- Time Complexity: O(n)
+- Space Complexity: O(n)
