@@ -1,0 +1,102 @@
+# 3545. Minimum Deletions for At Most K Distinct Characters
+
+## 1. Brute Force Solution (Combinations)
+
+```python
+from collections import Counter
+from itertools import combinations
+
+class Solution:
+    def minDeletion(self, s: str, k: int) -> int:
+        freq = Counter(s)
+        d = len(freq)
+
+        if d <= k:
+            return 0
+
+        ans = len(s)
+
+        for chars in combinations(freq.keys(), d - k):
+            deletions = sum(freq[ch] for ch in chars)
+            ans = min(ans, deletions)
+
+        return ans
+```
+
+- **Time Complexity:** O(n + d × C(d, k))
+- **Space Complexity:** O(d)
+
+---
+
+## 2. Better Solution (Sorting + Greedy)
+
+```python
+from collections import Counter
+
+class Solution:
+    def minDeletion(self, s: str, k: int) -> int:
+        freq = Counter(s)
+        d = len(freq)
+
+        if d <= k:
+            return 0
+
+        values = sorted(freq.values())
+
+        ans = 0
+
+        for i in range(d - k):
+            ans += values[i]
+
+        return ans
+```
+
+- **Time Complexity:** O(n + d log d)
+- **Space Complexity:** O(d)
+
+---
+
+## 3. Optimized Solution (Bucket Counting + Greedy)
+
+```python
+class Solution:
+    def minDeletion(self, s: str, k: int) -> int:
+        n = len(s)
+        freq = [0] * 26
+
+        for ch in s:
+            freq[ord(ch) - ord('a')] += 1
+
+        bucket = [0] * (n + 1)
+        distinct = 0
+
+        for f in freq:
+            if f > 0:
+                bucket[f] += 1
+                distinct += 1
+
+        remove = distinct - k
+
+        if remove <= 0:
+            return 0
+
+        ans = 0
+
+        for f in range(1, n + 1):
+
+            count = min(remove, bucket[f])
+
+            ans += count * f
+            remove -= count
+
+            if remove == 0:
+                break
+
+        return ans
+```
+
+- **Time Complexity:** O(n)
+- **Space Complexity:** O(n)
+
+---
+
