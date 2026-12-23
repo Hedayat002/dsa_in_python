@@ -1,0 +1,120 @@
+# 2262. Total Appeal of A String
+
+## 1. Recursion
+
+```python
+class Solution:
+    def solve(self, length, s):
+        n = len(s)
+
+        if length > n:
+            return 0
+
+        total = 0
+
+        for i in range(n - length + 1):
+            substring = s[i:i + length]
+            total += len(set(substring))
+
+        return total + self.solve(length + 1, s)
+
+    def appealSum(self, s: str) -> int:
+        return self.solve(1, s)
+```
+
+**TC:** O(n³)  
+**SC:** O(n²)
+
+## 2. Memoization (Top-Down)
+
+```python
+class Solution:
+    def solve(self, i, s, prev, dp):
+        if i < 0:
+            return 0
+
+        if dp[i] != -1:
+            return dp[i]
+
+        dp[i] = self.solve(i - 1, s, prev, dp) + i - prev[i]
+
+        return dp[i]
+
+    def appealSum(self, s: str) -> int:
+        n = len(s)
+
+        last = [-1] * 26
+        prev = [-1] * n
+        dp = [-1] * n
+
+        for i in range(n):
+            ch = ord(s[i]) - ord('a')
+            prev[i] = last[ch]
+            last[ch] = i
+
+        total = 0
+
+        for i in range(n):
+            total += self.solve(i, s, prev, dp)
+
+        return total
+```
+
+**TC:** O(n)  
+**SC:** O(n)
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+class Solution:
+    def appealSum(self, s: str) -> int:
+        n = len(s)
+
+        dp = [0] * (n + 1)
+        last = [-1] * 26
+        total = 0
+
+        for i in range(n):
+            ch = ord(s[i]) - ord('a')
+
+            dp[i + 1] = dp[i] + i - last[ch]
+
+            last[ch] = i
+
+            total += dp[i + 1]
+
+        return total
+```
+
+**TC:** O(n)  
+**SC:** O(n)
+
+## 4. Space Optimization
+
+```python
+class Solution:
+    def appealSum(self, s: str) -> int:
+        n = len(s)
+
+        last = [-1] * 26
+        prev = 0
+        total = 0
+
+        for i in range(n):
+            ch = ord(s[i]) - ord('a')
+
+            curr = prev + i - last[ch]
+
+            last[ch] = i
+
+            total += curr
+            prev = curr
+
+        return total
+```
+
+**TC:** O(n)  
+**SC:** O(1)
+
+> Note: The recursion approach may cause TLE or RecursionError.
+> The remaining approaches use an optimized DP recurrence.
