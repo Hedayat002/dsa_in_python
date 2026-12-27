@@ -1,0 +1,65 @@
+# 3894. Traffic Signal Color
+
+## Approach 1: Linear Search
+
+```python
+class Solution:
+    def trafficSignal(self, timer: int) -> str:
+        if timer == 0:
+            return "Green"
+
+        if timer == 30:
+            return "Orange"
+
+        for t in range(31, 91):
+            if timer == t:
+                return "Red"
+
+        return "Invalid"
+```
+
+- Time Complexity: O(1)
+- Space Complexity: O(1)
+
+## Approach 2: Dictionary Lookup
+
+```python
+class Solution:
+    def trafficSignal(self, timer: int) -> str:
+        signals = {
+            0: "Green",
+            30: "Orange"
+        }
+
+        if timer in signals:
+            return signals[timer]
+
+        if 31 <= timer <= 90:
+            return "Red"
+
+        return "Invalid"
+```
+
+- Time Complexity: O(1)
+- Space Complexity: O(1)
+
+## Approach 3: Conditional Statements
+
+```python
+class Solution:
+    def trafficSignal(self, timer: int) -> str:
+        if timer == 0:
+            return "Green"
+
+        elif timer == 30:
+            return "Orange"
+
+        elif 30 < timer <= 90:
+            return "Red"
+
+        else:
+            return "Invalid"
+```
+
+- Time Complexity: O(1)
+- Space Complexity: O(1)
