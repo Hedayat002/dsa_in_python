@@ -1,0 +1,182 @@
+# 3530. Maximum Profit from Valid Topological Order in DAG
+
+## 1. Recursion
+
+```python
+from typing import List
+
+class Solution:
+    def solve(self, i, n, edges, score, visited):
+        if i > n:
+            return 0
+
+        ans = 0
+
+        for node in range(n):
+            if visited[node]:
+                continue
+
+            valid = True
+
+            for u, v in edges:
+                if v == node and not visited[u]:
+                    valid = False
+                    break
+
+            if valid:
+                visited[node] = True
+
+                profit = i * score[node]
+
+                ans = max(
+                    ans,
+                    profit + self.solve(
+                        i + 1, n, edges, score, visited
+                    )
+                )
+
+                visited[node] = False
+
+        return ans
+
+    def maxProfit(self, n: int, edges: List[List[int]], score: List[int]) -> int:
+        visited = [False] * n
+
+        return self.solve(1, n, edges, score, visited)
+```
+
+- **TC:** O(n! × (E + 1))
+- **SC:** O(n)
+
+## 2. Memoization (Top-Down)
+
+```python
+from typing import List
+
+class Solution:
+    def solve(self, mask, n, parent, score, dp):
+        if mask == (1 << n) - 1:
+            return 0
+
+        if dp[mask] != -1:
+            return dp[mask]
+
+        i = mask.bit_count() + 1
+        ans = 0
+
+        for node in range(n):
+            if mask & (1 << node):
+                continue
+
+            if (mask & parent[node]) == parent[node]:
+                newMask = mask | (1 << node)
+
+                profit = i * score[node]
+
+                ans = max(
+                    ans,
+                    profit + self.solve(
+                        newMask, n, parent, score, dp
+                    )
+                )
+
+        dp[mask] = ans
+
+        return dp[mask]
+
+    def maxProfit(self, n: int, edges: List[List[int]], score: List[int]) -> int:
+        parent = [0] * n
+
+        for u, v in edges:
+            parent[v] |= (1 << u)
+
+        dp = [-1] * (1 << n)
+
+        return self.solve(0, n, parent, score, dp)
+```
+
+- **TC:** O(n × 2ⁿ + E)
+- **SC:** O(2ⁿ + n)
+
+## 3. Tabulation (Bottom-Up)
+
+```python
+from typing import List
+
+class Solution:
+    def maxProfit(self, n: int, edges: List[List[int]], score: List[int]) -> int:
+        parent = [0] * n
+
+        for u, v in edges:
+            parent[v] |= (1 << u)
+
+        dp = [-1] * (1 << n)
+        dp[0] = 0
+
+        for mask in range(1 << n):
+            if dp[mask] == -1:
+                continue
+
+            i = mask.bit_count() + 1
+
+            for node in range(n):
+                if mask & (1 << node):
+                    continue
+
+                if (mask & parent[node]) == parent[node]:
+                    newMask = mask | (1 << node)
+
+                    profit = i * score[node]
+
+                    dp[newMask] = max(
+                        dp[newMask],
+                        dp[mask] + profit
+                    )
+
+        return dp[(1 << n) - 1]
+```
+
+- **TC:** O(n × 2ⁿ + E)
+- **SC:** O(2ⁿ + n)
+
+## 4. Space Optimization
+
+```python
+from typing import List
+
+class Solution:
+    def maxProfit(self, n: int, edges: List[List[int]], score: List[int]) -> int:
+        parent = [0] * n
+
+        for u, v in edges:
+            parent[v] |= (1 << u)
+
+        prev = {0: 0}
+
+        for i in range(1, n + 1):
+            curr = {}
+
+            for mask, value in prev.items():
+                for node in range(n):
+                    if mask & (1 << node):
+                        continue
+
+                    if (mask & parent[node]) == parent[node]:
+                        newMask = mask | (1 << node)
+
+                        profit = i * score[node]
+
+                        curr[newMask] = max(
+                            curr.get(newMask, 0),
+                            value + profit
+                        )
+
+            prev = curr
+
+        return prev[(1 << n) - 1]
+```
+
+- **TC:** O(n × 2ⁿ + E)
+- **SC:** O(2ⁿ / √n + n)
+
+> Note: Layer-wise DP reduces the asymptotic number of stored states, but Python dictionary overhead may increase actual memory consumption.
