@@ -1,0 +1,27 @@
+# 2053. Kth Distinct String in an Array
+# Difficulty: Easy
+# Approach: Hash Map + Two Passes
+# Time Complexity: O(n)
+# Space Complexity: O(n)
+# Problem Link: https://leetcode.com/problems/kth-distinct-string-in-an-array/
+
+class Solution:
+    def kthDistinct(self, arr: list[str], k: int) -> str:
+        freq = {}
+
+        # Count the frequency of each string
+        for s in arr:
+            freq[s] = freq.get(s, 0) + 1
+
+        distinct_count = 0
+
+        # Find the kth distinct string in original order
+        for s in arr:
+            if freq[s] == 1:
+                distinct_count += 1
+
+                if distinct_count == k:
+                    return s
+
+        # Fewer than k distinct strings exist
+        return ""
