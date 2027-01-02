@@ -1,0 +1,61 @@
+# LeetCode 1796. Second Largest Digit in a String
+
+# 1. Brute Force Solution (HashMap + Sorting)
+# TC: O(N + K log K) -> O(N)
+# SC: O(K) -> O(1)
+# K <= 10
+
+class Solution:
+    def secondHighest(self, s: str) -> int:
+        digit_map = {}
+
+        for char in s:
+            if char.isdigit():
+                digit_map[int(char)] = True
+
+        if len(digit_map) < 2:
+            return -1
+
+        unique_digits = sorted(digit_map.keys())
+        return unique_digits[-2]
+
+
+# 2. Better Solution (Set + Max)
+# TC: O(N)
+# SC: O(1)
+
+class Solution:
+    def secondHighest(self, s: str) -> int:
+        digits = set()
+
+        for char in s:
+            if char.isdigit():
+                digits.add(int(char))
+
+        if len(digits) < 2:
+            return -1
+
+        digits.remove(max(digits))
+        return max(digits)
+
+
+# 3. Optimized Solution (Single Pass)
+# TC: O(N)
+# SC: O(1)
+
+class Solution:
+    def secondHighest(self, s: str) -> int:
+        largest = second_largest = -1
+
+        for char in s:
+            if char.isdigit():
+                num = int(char)
+
+                if num > largest:
+                    second_largest = largest
+                    largest = num
+
+                elif largest > num > second_largest:
+                    second_largest = num
+
+        return second_largest
